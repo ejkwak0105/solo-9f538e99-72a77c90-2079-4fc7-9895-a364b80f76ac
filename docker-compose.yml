@@ -1,0 +1,29 @@
+services:
+  tile-thumbnails:
+    build: .
+    image: tile-thumbnails:latest
+    container_name: tile-thumbnails
+    ports:
+      - "8000:8000"
+    environment:
+      # 子进程槽位数
+      MAX_SLOTS: "2"
+      # 原任务运行超过该秒数仍未出图、且有空槽且无原任务排队时，加跑副本
+      HEDGE_THRESHOLD: "2.0"
+      TICK_INTERVAL: "0.1"
+      STATIC_DIR: /data/static
+      OUT_DIR: /data/output
+    volumes:
+      - tile-static:/data/static
+      - tile-output:/data/output
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  tile-static:
+  tile-output:
