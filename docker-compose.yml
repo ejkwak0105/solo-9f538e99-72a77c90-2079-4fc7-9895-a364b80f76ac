@@ -11,6 +11,10 @@ services:
       # 原任务运行超过该秒数仍未出图、且有空槽且无原任务排队时，加跑副本
       HEDGE_THRESHOLD: "2.0"
       TICK_INTERVAL: "0.1"
+      # 成品留存上限（按已入库 PNG 的实际字节数）。
+      # 空或 "0" 表示不限；支持 K/M/G 后缀（1024 进制），如 "1M"、"512K"。
+      # 空间不足时先回收入库最早的可回收成品；每瓦片最新一份与下载中的成品不回收。
+      STORAGE_QUOTA_BYTES: "1M"
       STATIC_DIR: /data/static
       OUT_DIR: /data/output
     volumes:
